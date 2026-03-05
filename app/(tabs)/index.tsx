@@ -1,98 +1,158 @@
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, View, Text, Button } from 'react-native';;
+import { useEffect, useState } from 'react';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const colors = [
+  { name: 'Red', value: 'red' },
+  { name: 'Blue', value: 'blue' },
+  { name: 'Green', value: 'green' },
+  { name: 'Orange', value: 'orange' },
+  { name: 'Purple', value: 'purple' },
+];
+
+  const images = [
+  { source: require('@/assets/images/5713_1.jpg') },
+  { source: require('@/assets/images/image1.jpg') },
+  { source: require('@/assets/images/images.jpg') },
+];
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const [index, setIndex] = useState(0);
+  const [imageIndex, setImageIndex] = useState(0);
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
-  );
+  const [s, setS] = useState(0);
+  const [m, setM] = useState(0);
+  const [h, setH] = useState(0);
+
+  useEffect(() => {
+    setInterval(() => {
+      setS((prevS) => {
+        if (prevS < 58) {
+          return prevS + 1;
+        } else {
+          setM((prevM) => prevM + 1);
+          return 0;
+        }
+      });
+    }, 1000);
+  }, []);
+
+  const nextColor = () => {
+    setIndex((prevIndex) => (prevIndex + 1) % colors.length);
+  }
+
+  const prevImage = () => {
+    if (imageIndex > 0) setImageIndex(imageIndex - 1);
+  };
+  const nextImage = () => {
+    if (imageIndex < images.length - 1) setImageIndex(imageIndex + 1);
+  };
+
+  const currentColor = colors[index];
+  const currentImage = images[imageIndex];
+
+  return(
+    <View>
+      <View style={{ display: 'flex', flexDirection: 'row', justifyContent: 'center', alignItems: 'center'}}>
+        <View style={styles.button}>
+          <Button title="See color" onPress={() => nextColor()} />
+        </View>
+        <View style={{marginLeft:50}}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold', color: 'white' }}>{currentColor.name}</Text>
+          <View
+            style={{ backgroundColor: currentColor.value, width: 100, height: 100, marginTop: 10 }}
+          />
+          </View>
+      </View>
+
+
+      <View style={styles.carousel}>
+        <Button
+          title="<"
+          onPress={prevImage}
+          disabled={imageIndex === 0}
+          color="#007AFF"
+        />
+
+
+        <Image
+          source={currentImage.source}
+          style={styles.carouselImage}
+        />
+
+        <Button
+          title=">"
+          onPress={nextImage}
+          disabled={imageIndex === images.length - 1}
+          color="#007AFF"
+        />
+      </View>
+
+      <View style={{backgroundColor:'wheat', display:'flex', flexDirection:'row', justifyContent:'center', alignItems:'center', marginTop:30}}>
+        <Text>{String(h).padStart(2, "0")}:
+        {String(m).padStart(2, "0")}:
+        {String(s).padStart(2, "0")}</Text>
+      </View>
+      <View style={styles.progressContainer}>
+        <View
+          style={[
+            styles.progressBar,
+            { width: s % 2 === 0 ? '0%' : '100%' }
+          ]}
+        />
+      </View>
+    </View>
+  )
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  text: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  button:{
+    marginTop: 20,
+    width: 200,
+    height: 50,
+    backgroundColor: 'rgba(33, 150, 243, 1.00)',
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+   carousel: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
+    marginTop: 30,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  carouselButton: {
+    backgroundColor: '#007AFF',
+    padding: 15,
+    borderRadius: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  disabledButton: {
+    backgroundColor: '#aaa',
   },
+  buttonText: {
+    color: 'white',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  carouselImage: {
+    width: 200,
+    height: 150,
+    borderRadius: 8,
+  },
+  progressContainer: {
+  width: 300,
+  height: 10,
+  backgroundColor: '#ddd',
+  borderRadius: 5,
+  marginTop: 10,
+},
+progressBar: {
+  height: '100%',
+  backgroundColor: '#007AFF',
+},
 });
